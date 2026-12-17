@@ -10,7 +10,11 @@
 ## 1. Tóm tắt quy trình AI-Driven và tài liệu trong repository
 
 - [AGENTS.md](AGENTS.md) quy định ngày nghiệp vụ, xử lý lỗi, cách dùng transaction và cách bảo vệ tệp bí mật.
-- [implementation-plan.md](implementation-plan.md) mô tả hợp đồng API, dữ liệu, ca biên, các mốc kiểm chứng và cách chạy lại.
+- [specification.md](specification.md) trình bày yêu cầu nghiệp vụ, các ca biên, điều kiện nghiệm thu và phạm vi bài.
+- [technical-design.md](technical-design.md) mô tả kiến trúc, hợp đồng API, schema MySQL và transaction.
+- [implementation-plan.md](implementation-plan.md) chia công việc thành các bước có điểm kiểm tra và dẫn về commit thực hiện.
+- [README.md](README.md) hướng dẫn khởi động, nạp dữ liệu và kiểm tra môi trường.
+- Commit `84b752f` lưu đặc tả và kế hoạch ban đầu trước khi viết mã nghiệp vụ. Bộ tài liệu được tách riêng sau khi triển khai để đáp ứng yêu cầu bổ sung của giáo viên.
 - Bộ khung được chốt ở commit `5a4ecfe`. Các ca thay đổi dữ liệu chạy qua Vite trên MySQL80 8.0.44, schema `pawcare_verification`, bắt đầu với 9 đơn mẫu và `TODAY=2026-12-20`. Sau kiểm tra, ứng dụng kết nối `pawcare_db`.
 
 ## 2. Bằng chứng chạy thật – Quản lý đơn cốt lõi

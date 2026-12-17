@@ -1,39 +1,35 @@
-# Đặc tả và kế hoạch PawCare
+# Kế hoạch triển khai PawCare
 
-## API và dữ liệu
+Kế hoạch bám theo [đặc tả nghiệp vụ](specification.md) và [thiết kế kỹ thuật](technical-design.md). Mỗi việc có đầu ra và bước kiểm tra tương ứng. [Tham khảo cách chia việc và rà soát của Superpowers](https://github.com/obra/superpowers/blob/main/skills/writing-plans/SKILL.md#task-structure).
 
-| Nghiệp vụ | API | Kiểm chứng |
-| --- | --- | --- |
-| Danh sách | `GET /api/stays?petName=&status=` | ID tăng dần, tìm một phần tên sau khi trim và bỏ phân biệt hoa thường. Trạng thái được gửi phải thuộc ba giá trị quy định. |
-| Tạo đơn | `POST /api/stays` | Tên 1–100 ký tự sau khi trim theo cột MySQL, loại chuồng hợp lệ, ngày lịch hợp lệ từ TODAY, số đêm nguyên 1–30. Ngày nhận và loại chuồng chỉ có tối đa 4 đơn BOOKED. |
-| Huỷ đơn | `POST /api/stays/{id}/cancel` | Chuyển BOOKED thành CANCELLED và giữ dòng dữ liệu. Trả 404 nếu thiếu ID, 409 nếu trạng thái không cho phép. |
-| Đổi lịch | `POST /api/stays/{id}/reschedule`, body `{ "newDate": "YYYY-MM-DD" }` | Ngày mới khác ngày cũ và từ TODAY. Chặn đơn quá ngày cũ, lần thứ ba và ngày đủ chỗ cùng loại. Phí dựa trên TODAY đến ngày cũ, theo các mức 0%, 15%, 30%. |
-| Lịch sử | `GET /api/stays/{id}/history` | Lấy từng lần đổi đã lưu, theo thứ tự thực hiện kể cả khi đơn đã huỷ hoặc hoàn tất. |
-| Hoàn tất | `POST /api/stays/{id}/complete`, body có thể chứa `loyaltyCode` | PAW10 giảm 10% cho đơn từ 2 đêm, tối đa 100.000 VND. Mã trống được xem là không sử dụng ưu đãi. Tiền thực thu bằng giá gốc cộng phí trừ giảm giá. |
-| Báo cáo | `GET /api/reports/daily?date=YYYY-MM-DD` | Tách sức chứa SMALL/LARGE và tổng hợp số đơn hoàn tất, giá gốc, phí, giảm giá, thực thu theo ngày nhận. Một ngày vắng dữ liệu trả các chỉ số bằng 0 và còn 4 chỗ mỗi loại. |
+Quy ước, đặc tả và kế hoạch ban đầu nằm trong commit `84b752f`, trước các commit tính năng. Các ca HTTP qua Vite và thao tác Chrome được kiểm tra sau khi đã ghép nối React với API. Bản hiện tại tách riêng tài liệu theo yêu cầu của giáo viên sau khi phần triển khai đã hoàn thành.
 
-Ngày lưu trú luôn là ngày lịch, không phụ thuộc múi giờ trình duyệt. Sức chứa tính theo ngày nhận như dữ liệu chấm bài. Đơn mẫu COMPLETED có giá thực thu bằng giá gốc vì chưa có phí và ưu đãi. Một khoá ghi trong MySQL tuần tự hoá các thay đổi đơn để hai yêu cầu đồng thời không giành cùng chỗ hoặc cập nhật chồng trạng thái.
+## 1. Xác nhận môi trường và lưu bộ khung
 
-Phạm vi bài là đặt chuồng và ghi nhận thanh toán nội bộ. Không thêm tài khoản đăng nhập ứng dụng, tích hợp cổng thanh toán, hoặc thay đổi ngày mẫu.
+- [x] Kiểm tra Java, Gradle, Node.js và dịch vụ MySQL 8. Nạp bộ mẫu bằng [init.sql](pawcare-clinic/database/init.sql) khi schema chưa có bảng.
+- [x] Chạy backend và frontend của bộ khung, kiểm tra health trên 8080 và qua Vite trên 5173, đối chiếu 9 đơn trong MySQL và chạy `npm run build`.
+- [x] Chốt bộ khung trong commit `5a4ecfe`. Kiểm tra danh sách stage loại trừ `.env` cùng thư mục build, cache và phụ thuộc.
 
-## Các bước và điểm kiểm tra
+## 2. Chốt nghiệp vụ, API và các ca biên
 
-1. Chạy bộ khung thật, đối chiếu health, 9 đơn mẫu và build React. Chốt commit gốc.
-2. Bổ sung schema và API danh sách, tạo, huỷ, đổi lịch, lịch sử, hoàn tất và báo cáo. Chạy Gradle và kiểm tra phản hồi thực trên MySQL có 9 đơn mẫu.
-3. Nối React với các API. Thử thao tác trên trình duyệt, tải lại để kiểm tra lưu bền và chạy lại `npm run build`.
-4. Ghi ca chạy thật và phản biện diff trong phiếu nộp. Rà soát thống kê thay đổi, artefact bị ignore và trạng thái Git trước khi bàn giao.
+- [x] Ghi cách sử dụng AI và các quy tắc kiểm chứng trong [AGENTS.md](AGENTS.md).
+- [x] Làm rõ các trạng thái, cách tính sức chứa, mốc ngày, phí và các trường hợp lỗi. Xác định API cần cho từng thao tác React.
+- [x] So lại đặc tả với bốn vấn đề của đề và gắn các ca biên vào bước kiểm tra tương ứng. Lưu tài liệu trước khi viết mã nghiệp vụ trong commit `84b752f`.
 
-## Chạy lại trên Windows
+## 3. Triển khai Backend và MySQL
 
-1. Bật dịch vụ MySQL 8. Nếu cơ sở dữ liệu mẫu chưa có bảng, dùng MySQL Workbench chạy `pawcare-clinic/database/init.sql`. Tệp này đặt lại các bảng PawCare, nên chỉ chạy trên schema mới hoặc khi chủ động cần khôi phục bộ 9 đơn mẫu.
-2. Mở PowerShell tại `pawcare-clinic/backend`. Dùng tên tài khoản MySQL đã được cấp quyền trên `pawcare_db`, nhập mật khẩu khi được hỏi và khởi chạy Gradle.
+- [x] Bổ sung bảng, chỉ mục, dữ liệu khởi tạo và lớp truy cập MySQL. Kiểm tra bộ 9 đơn còn đủ khi mở rộng schema cũ. [SQL](pawcare-clinic/database/init.sql) · [Model](pawcare-clinic/backend/src/main/java/com/pawcare/model) · [Repository](pawcare-clinic/backend/src/main/java/com/pawcare/repository)
+- [x] Triển khai các API và xử lý lỗi. Kiểm tra lần lượt Vấn đề 1 bằng ca lọc, tạo, sức chứa và huỷ, Vấn đề 2 bằng ba mức phí, giới hạn lần đổi và lịch sử, Vấn đề 3 bằng ưu đãi, chuyển trạng thái và báo cáo. [Controller](pawcare-clinic/backend/src/main/java/com/pawcare/controller/StayController.java) · [Service](pawcare-clinic/backend/src/main/java/com/pawcare/service/StayService.java)
+- [x] Chạy Gradle và xác nhận các thao tác ghi lưu đúng trong MySQL. Kiểm tra tám yêu cầu đặt cùng ngày và loại chuồng đồng thời chỉ tạo được bốn đơn. Mã của bước này nằm trong commit `a7ec118`.
 
-   ```powershell
-   $env:DB_USERNAME = Read-Host 'Tên tài khoản MySQL'
-   $password = Read-Host 'Mật khẩu MySQL' -AsSecureString
-   $env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $password).Password
-   gradle bootRun
-   ```
+## 4. Ghép nối và kiểm tra giao diện React
 
-3. Mở một PowerShell khác tại `pawcare-clinic/frontend`. Chạy `npm ci` và `npm run dev`, sau đó mở [PawCare](http://localhost:5173/). Có thể kiểm tra riêng [health](http://localhost:8080/api/health) của backend và build bằng `npm run build`.
-4. Khi chạy ca kiểm thử ghi dữ liệu, dùng schema riêng trên MySQL 8 và đặt `DB_URL` trỏ tới schema đó. Đặt lại `DB_URL` về `pawcare_db` để mở bộ dữ liệu bàn giao.
+- [x] Nối biểu mẫu, bảng và báo cáo với API. Hiển thị thông báo từ backend và chỉ hiện thao tác ghi đối với đơn BOOKED. [Giao diện](pawcare-clinic/frontend/src/App.jsx) · [CSS](pawcare-clinic/frontend/src/styles.css)
+- [x] Trên Chrome, thực hiện tạo, lọc, huỷ, đổi lịch, xem lịch sử, hoàn tất và xem báo cáo. Tải lại trang để kiểm tra dữ liệu và mở Console để kiểm tra lỗi runtime.
+- [x] Chạy `npm run build`. Mã giao diện nằm trong commit `b142a12`.
+
+## 5. Rà soát và ghi bằng chứng bàn giao
+
+- [x] Ghi đầu vào và kết quả đã quan sát của ca thành công và lỗi biên. Phân tích ba lỗi, hậu quả và cách sửa, giữ nguyên `sample-agent.diff`. [Phiếu nộp](submission.md)
+- [x] Kiểm tra `git diff --stat`, `git diff --check`, lịch sử commit và `git status --short`. Xác nhận ứng dụng bàn giao đọc 9 đơn từ `pawcare_db`. Bằng chứng ban đầu nằm trong commit `b5abd99`.
+- [x] Rà lại đường dẫn giữa các tài liệu và tách đặc tả, thiết kế, kế hoạch và hướng dẫn chạy thành từng tệp theo yêu cầu bổ sung.
