@@ -22,3 +22,18 @@ Phạm vi bài là đặt chuồng và ghi nhận thanh toán nội bộ. Không
 2. Bổ sung schema và API danh sách, tạo, huỷ, đổi lịch, lịch sử, hoàn tất và báo cáo. Chạy Gradle và kiểm tra phản hồi thực trên MySQL có 9 đơn mẫu.
 3. Nối React với các API. Thử thao tác trên trình duyệt, tải lại để kiểm tra lưu bền và chạy lại `npm run build`.
 4. Ghi ca chạy thật và phản biện diff trong phiếu nộp. Rà soát thống kê thay đổi, artefact bị ignore và trạng thái Git trước khi bàn giao.
+
+## Chạy lại trên Windows
+
+1. Bật dịch vụ MySQL 8. Nếu cơ sở dữ liệu mẫu chưa có bảng, dùng MySQL Workbench chạy `pawcare-clinic/database/init.sql`. Tệp này đặt lại các bảng PawCare, nên chỉ chạy trên schema mới hoặc khi chủ động cần khôi phục bộ 9 đơn mẫu.
+2. Mở PowerShell tại `pawcare-clinic/backend`. Dùng tên tài khoản MySQL đã được cấp quyền trên `pawcare_db`, nhập mật khẩu khi được hỏi và khởi chạy Gradle.
+
+   ```powershell
+   $env:DB_USERNAME = Read-Host 'Tên tài khoản MySQL'
+   $password = Read-Host 'Mật khẩu MySQL' -AsSecureString
+   $env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $password).Password
+   gradle bootRun
+   ```
+
+3. Mở một PowerShell khác tại `pawcare-clinic/frontend`. Chạy `npm ci` và `npm run dev`, sau đó mở [PawCare](http://localhost:5173/). Có thể kiểm tra riêng [health](http://localhost:8080/api/health) của backend và build bằng `npm run build`.
+4. Khi chạy ca kiểm thử ghi dữ liệu, dùng schema riêng trên MySQL 8 và đặt `DB_URL` trỏ tới schema đó. Đặt lại `DB_URL` về `pawcare_db` để mở bộ dữ liệu bàn giao.
